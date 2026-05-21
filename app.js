@@ -28,9 +28,19 @@ app.use(express.urlencoded());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.get('/', async (req, res) => {
+
     const book = await Book.find();
 
-    return res.render('index', { book });
+    return res.render('index', {
+        book
+    });
+
+});
+
+app.get('/viewBook', async (req, res) => {
+    const book = await Book.find();
+
+    return res.render('view-book', { book });
 })
 
 app.get('/addBook', (req, res) => {
@@ -87,7 +97,13 @@ app.post('/updateBook/:id', Book.uploadImage, async (req, res) => {
 
     let coverImage = singleBook.coverImage;
 
+    // if new image uploaded
     if (req.file) {
+
+        // delete old image from uploads folder
+        fs.unlinkSync("." + singleBook.coverImage);
+
+        // save new image path
         coverImage = Book.imagePath + "/" + req.file.filename;
     }
 
@@ -103,6 +119,18 @@ app.post('/updateBook/:id', Book.uploadImage, async (req, res) => {
 
     return res.redirect('/');
 })
+
+app.get('/viewDetails/:id', async (req, res) => {
+
+    const singleBook = await Book.findById(req.params.id);
+
+    return res.render('view-details', {
+        singleBook
+    });
+
+});
+
+
 app.listen(port, (err) => {
     if (err) {
         console.log(err);
